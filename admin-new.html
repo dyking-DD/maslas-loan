@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>
+(function(){const P="Dq7777",K="admin_auth";if(localStorage.getItem(K)!==P){document.body.innerHTML='<div style="display:flex;justify-content:center;align-items:center;height:100vh;background:#1a1a0a;font-family:system-ui;"><div style="text-align:center;"><h2 style="color:#D4AF37;margin-bottom:20px;">🔒 管理后台密码</h2><input type="password" id="pw" placeholder="密码" style="padding:12px 20px;font-size:16px;border:2px solid #D4AF37;border-radius:8px;background:#1a1a1a;color:#fff;outline:none;"><button onclick="chk()" style="padding:12px 24px;font-size:16px;margin-left:10px;background:#D4AF37;color:#1a1a0a;border:none;border-radius:8px;cursor:pointer;font-weight:bold;">确认</button><p id="e" style="color:#ff4444;margin-top:15px;display:none;">密码错误</p></div></div><script>function chk(){if(document.getElementById("pw").value===P){localStorage.setItem(K,P);location.reload()}else{document.getElementById("e").style.display="block"}}document.getElementById("pw").addEventListener("keypress",e=>{if(e.key==="Enter")chk()})<\/script>';throw""} })();
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大秦易购 - 管理后台</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','PingFang SC',sans-serif;background:#f8f5ee;color:#333}
+        .topbar{background:linear-gradient(135deg,#1a1a0a,#2d2000);color:#D4AF37;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #D4AF37;position:sticky;top:0;z-index:100}
+        .topbar h1{font-size:20px;color:#D4AF37;font-weight:700;letter-spacing:1px}
+        .topbar .subtitle{font-size:12px;color:#c9a84c}
+        .topbar-right{display:flex;gap:10px}
+        .btn-sm{padding:6px 14px;border-radius:6px;font-size:12px;cursor:pointer;border:1px solid #D4AF37;background:transparent;color:#D4AF37;transition:all .2s}
+        .btn-sm:hover{background:#D4AF37;color:#1a1a0a}
+        .container{max-width:1300px;margin:0 auto;padding:20px}
+        .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px}
+        .stat-card{background:white;padding:20px;border-radius:14px;box-shadow:0 2px 12px rgba(212,175,55,.1);text-align:center;border:1px solid rgba(212,175,55,.2)}
+        .stat-card .number{font-size:34px;font-weight:800;color:#D4AF37}
+        .stat-card .label{color:#888;font-size:13px;margin-top:4px}
+        .stat-card.today{background:linear-gradient(135deg,#fff9e6,#fff);border-color:#D4AF37}
+        .stat-card.pending{background:linear-gradient(135deg,#fff3cd,#fff);border-color:#ffc107}
+        .stat-card.approved{background:linear-gradient(135deg,#f0fdf4,#fff);border-color:#52c41a}
+        .stat-card.rejected{background:linear-gradient(135deg,#fff1f0,#fff);border-color:#ff4d4f}
+        .tabs{display:flex;gap:0;margin-bottom:20px;background:white;border-radius:14px;padding:6px;box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid rgba(212,175,55,.15)}
+        .tab{padding:10px 24px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;color:#888;border:none;background:transparent}
+        .tab.active{background:linear-gradient(135deg,#D4AF37,#B8941F);color:#1a1a0a;box-shadow:0 2px 8px rgba(212,175,55,.3)}
+        .tab:hover:not(.active){color:#D4AF37}
+        .refresh-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+        .refresh-btn{background:linear-gradient(135deg,#D4AF37,#B8941F);color:#1a1a0a;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(212,175,55,.3)}
+        .refresh-btn:hover{opacity:.9}
+        .auto-refresh{font-size:12px;color:#999}
+        .orders-panel{background:white;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden;border:1px solid rgba(212,175,55,.15)}
+        .order-item{padding:18px 22px;border-bottom:1px solid #f0ece0;transition:background .2s}
+        .order-item:hover{background:#fffef8}
+        .order-item:last-child{border-bottom:none}
+        .order-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+        .order-id{font-weight:700;color:#D4AF37;font-size:13px;font-family:monospace}
+        .order-time{color:#aaa;font-size:12px}
+        .order-customer{font-size:17px;font-weight:700;color:#333;margin-bottom:8px}
+        .order-customer small{font-size:13px;color:#888;font-weight:400;margin-left:8px}
+        .order-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 16px;margin-bottom:12px}
+        .order-tag{background:#faf9f5;border-radius:6px;padding:5px 10px;font-size:12px;color:#555}
+        .order-tag span{color:#D4AF37;font-weight:600}
+        .order-tags-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+        .tag{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+        .tag-gps{background:#e6f7ff;color:#1890ff}
+        .tag-mortgage{background:#fff7e6;color:#fa8c16}
+        .tag-approved{background:#f6ffed;color:#52c41a}
+        .tag-rejected{background:#fff1f0;color:#ff4d4f}
+        .tag-pending{background:#fffbe6;color:#faad14}
+        .order-imgs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+        .order-img{width:70px;height:70px;object-fit:cover;border-radius:8px;border:2px solid #D4AF37;cursor:pointer}
+        .order-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+        .btn{padding:8px 16px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s}
+        .btn-approve{background:#52c41a;color:white}
+        .btn-approve:hover{background:#73d13d}
+        .btn-reject{background:#ff4d4f;color:white}
+        .btn-reject:hover{background:#ff7875}
+        .btn-delete{background:#333;color:white}
+        .btn-delete:hover{background:#555}
+        .btn:disabled{opacity:.4;cursor:not-allowed}
+        .remarks{font-size:12px;color:#888;margin-top:6px;font-style:italic}
+        .empty{text-align:center;padding:60px 20px;color:#ccc}
+        .empty-icon{font-size:48px;margin-bottom:10px}
+        .staff-panel{background:white;border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.06);border:1px solid rgba(212,175,55,.15)}
+        .staff-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #D4AF37}
+        .staff-header h2{font-size:16px;color:#D4AF37;font-weight:700}
+        .add-staff-form{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+        .add-staff-form input{padding:9px 14px;border:2px solid #e5e0d0;border-radius:8px;font-size:13px;background:#faf9f5}
+        .add-staff-form input:focus{outline:none;border-color:#D4AF37}
+        .btn-add{background:linear-gradient(135deg,#D4AF37,#B8941F);color:#1a1a0a;padding:9px 20px;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px}
+        .staff-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+        .staff-card{border:1px solid #e5e0d0;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;background:#faf9f5}
+        .staff-card .sid{font-family:monospace;font-weight:700;color:#D4AF37;font-size:13px}
+        .staff-card .sname{color:#333;font-size:14px;font-weight:600;margin-top:2px}
+        .staff-card .sstatus{font-size:11px;color:#52c41a;margin-top:2px}
+        .staff-del{background:none;border:1px solid #ff4d4f;color:#ff4d4f;padding:4px 12px;border-radius:6px;font-size:12px;cursor:pointer}
+        .staff-del:hover{background:#ff4d4f;color:white}
+        .img-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:1000;justify-content:center;align-items:center}
+        .img-modal.show{display:flex}
+        .img-modal img{max-width:90%;max-height:90%;border-radius:8px}
+        .img-modal .close{position:fixed;top:20px;right:30px;font-size:40px;color:white;cursor:pointer}
+        .loading{text-align:center;padding:40px;color:#D4AF37;font-size:14px}
+        .panel{display:none}
+        .panel.active{display:block}
+        @media(max-width:768px){.order-grid{grid-template-columns:1fr 1fr}.container{padding:12px}}
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div style="display:flex;align-items:center;gap:16px">
+            <img src="公司logo.jpg" alt="logo" style="height:52px;width:52px;border-radius:10px;object-fit:contain;background:#fff;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,0.3)">
+            <div><h1>🏛 大秦易购 管理后台</h1><div class="subtitle">DAQIN YIGO AUTO FINANCE SYSTEM</div></div>
+        </div>
+        <div class="topbar-right">
+            <button class="btn-sm" onclick="showTab('orders')">📋 报单管理</button>
+            <button class="btn-sm" onclick="showTab('staff')">👥 员工管理</button>
+        </div>
+    </div>
+    <div class="container">
+        <div class="stats">
+            <div class="stat-card today"><div class="number" id="s-today">-</div><div class="label">今日新增</div></div>
+            <div class="stat-card pending"><div class="number" id="s-pending">-</div><div class="label">待审批</div></div>
+            <div class="stat-card approved"><div class="number" id="s-approved">-</div><div class="label">已通过</div></div>
+            <div class="stat-card rejected"><div class="number" id="s-rejected">-</div><div class="label">已拒绝</div></div>
+            <div class="stat-card"><div class="number" id="s-total">-</div><div class="label">总报单</div></div>
+        </div>
+        <div class="panel active" id="panel-orders">
+            <div class="refresh-row">
+                <button class="refresh-btn" onclick="loadData()">🔄 刷新数据</button>
+                <span class="auto-refresh">自动刷新: 30秒</span>
+            </div>
+            <div class="orders-panel" id="orders-list"><div class="loading">加载中...</div></div>
+        </div>
+        <div class="panel" id="panel-staff">
+            <div class="staff-panel">
+                <div class="staff-header">
+                    <h2>👥 员工管理</h2>
+                    <span style="font-size:12px;color:#999">DQYD003 起</span>
+                </div>
+                <div class="add-staff-form">
+                    <input type="text" id="newStaffId" placeholder="员工号（如 DQYD011）" style="width:180px">
+                    <input type="text" id="newStaffName" placeholder="姓名" style="width:140px">
+                    <input type="text" id="newStaffPhone" placeholder="手机（可选）" style="width:150px">
+                    <button class="btn-add" onclick="addStaff()">➕ 添加员工</button>
+                    <button class="btn-add" onclick="loadNextStaffId()" style="background:#666;color:#fff">🔮 自动编号</button>
+                </div>
+                <div class="staff-list" id="staff-list"><div class="loading">加载中...</div></div>
+            </div>
+        </div>
+    </div>
+    <div class="img-modal" id="imgModal" onclick="closeImgModal()">
+        <span class="close">×</span>
+        <img id="modalImg" src="" alt="">
+    </div>
+    <script>
+        var API='';
+        function showTab(tab){
+            document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+            document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+            document.getElementById('panel-'+tab).classList.add('active');
+            if(tab==='staff')loadStaff();
+        }
+        function parseJSON(str,def){
+            try{return JSON.parse(str||'[]')}catch(e){return def}
+        }
+        function showImg(src){document.getElementById('modalImg').src=src;document.getElementById('imgModal').classList.add('show')}
+        function closeImgModal(){document.getElementById('imgModal').classList.remove('show')}
+        async function loadData(){await Promise.all([loadStats(),loadOrders()])}
+        async function loadStats(){
+            try{
+                var r=await fetch(API+'/api/statistics');
+                var d=await r.json();
+                if(d.success){
+                    document.getElementById('s-today').textContent=d.statistics.today;
+                    document.getElementById('s-pending').textContent=d.statistics.pending;
+                    document.getElementById('s-approved').textContent=d.statistics.approved;
+                    document.getElementById('s-rejected').textContent=d.statistics.rejected;
+                    document.getElementById('s-total').textContent=d.statistics.total;
+                }
+            }catch(e){}
+        }
+        async function loadOrders(){
+            var container=document.getElementById('orders-list');
+            container.innerHTML='<div class="loading">加载中...</div>';
+            try{
+                var r=await fetch(API+'/api/all-orders');
+                var d=await r.json();
+                var orders=d.orders||[];
+                if(!orders.length){container.innerHTML='<div class="empty"><div class="empty-icon">📋</div>暂无报单数据</div>';return}
+                container.innerHTML=orders.map(function(o){
+                    var regCert=parseJSON(o.reg_cert_photos,[]);
+                    var personCar=parseJSON(o.person_car_photos,[]);
+                    var gpsL=o.has_gps==='yes'?'✅ GPS':'❌ 无GPS';
+                    var mortL=o.has_mortgage==='yes'?'🏦 已抵押':'📄 未抵押';
+                    var stCls=o.status==='approved'?'tag-approved':o.status==='rejected'?'tag-rejected':'tag-pending';
+                    var stTxt=o.status==='approved'?'已通过':o.status==='rejected'?'已拒绝':'待审批';
+                    var imgs='';
+                    regCert.forEach(function(img){imgs+='<img src="'+img+'" class="order-img" onclick="showImg(this.src)" alt="登记证书">'})
+                    personCar.forEach(function(img){imgs+='<img src="'+img+'" class="order-img" onclick="showImg(this.src)" alt="人车照">'})
+                    var actions='';
+                    if(o.status==='pending'){
+                        actions='<button class="btn btn-approve" onclick="approveOrder(\''+o.order_id+'\')">✅ 通过</button>'+
+                                '<button class="btn btn-reject" onclick="rejectOrder(\''+o.order_id+'\')">❌ 拒绝</button>';
+                    }
+                    actions+='<button class="btn btn-delete" onclick="deleteOrder(\''+o.order_id+'\')">🗑 删除</button>';
+                    return '<div class="order-item">'+
+                        '<div class="order-top">'+
+                            '<div><div class="order-id">'+o.order_id+'</div><div class="order-time">'+new Date(o.submit_time).toLocaleString('zh-CN')+'</div></div>'+
+                            '<span class="tag '+stCls+'">'+stTxt+'</span>'+
+                        '</div>'+
+                        '<div class="order-customer">👤 '+o.name+'<small>📱 '+o.phone+'</small></div>'+
+                        '<div class="order-grid">'+
+                            '<div class="order-tag">🏢 经销商：<span>'+(o.dealer_name||'-')+'</span></div>'+
+                            '<div class="order-tag">🚗 车型：<span>'+o.car_brand+' '+o.car_model+'</span></div>'+
+                            '<div class="order-tag">🎨 颜色：<span>'+(o.car_color||'-')+'</span></div>'+
+                            '<div class="order-tag">💰 车价：<span>'+o.car_price+'万</span></div>'+
+                            '<div class="order-tag">⬇️ 首付：<span>'+o.down_payment+'万（'+(o.down_ratio||0)+'%）</span></div>'+
+                            '<div class="order-tag">💳 贷款：<span>'+o.loan_amount+'万</span></div>'+
+                            '<div class="order-tag">📅 期数：<span>'+o.loan_term+'期</span></div>'+
+                            '<div class="order-tag">👔 业务员：<span>'+o.salesperson+'</span></div>'+
+                            '<div class="order-tag">🏷️ 员工号：<span>'+(o.staff_id||'-')+'</span></div>'+
+                            '<div class="order-tag">📝 备注：<span>'+(o.notes||'-')+'</span></div>'+
+                        '</div>'+
+                        '<div class="order-tags-row">'+
+                            '<span class="tag tag-gps">'+gpsL+'</span>'+
+                            '<span class="tag tag-mortgage">'+mortL+'</span>'+
+                        '</div>'+
+                        (imgs?'<div class="order-imgs">'+imgs+'</div>':'')+
+                        (o.remarks?'<div class="remarks">💬 '+o.remarks+'</div>':'')+
+                        '<div class="order-actions">'+actions+(o.approver?'<span style="font-size:11px;color:#aaa;margin-left:4px">审批:'+o.approver+'</span>':'')+'</div>'+
+                    '</div>';
+                }).join('');
+            }catch(e){container.innerHTML='<div class="empty">加载失败</div>';console.error(e)}
+        }
+        async function approveOrder(oid){var r=prompt('审批备注（可选）:','');if(r===null)return;var res=await fetch(API+'/api/approve-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:oid,status:'approved',riskLevel:'low',remarks:r||'',approver:'管理员'})});var d=await res.json();if(d.success){alert('已通过!');loadData()}else{alert('失败:'+d.message)}}
+        async function rejectOrder(oid){var r=prompt('拒绝原因:','');if(r===null)return;var res=await fetch(API+'/api/approve-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:oid,status:'rejected',riskLevel:'high',remarks:r||'',approver:'管理员'})});var d=await res.json();if(d.success){alert('已拒绝!');loadData()}else{alert('失败:'+d.message)}}
+        async function deleteOrder(oid){if(!confirm('⚠ 确认删除报单 '+oid+'？此操作不可恢复!'))return;var res=await fetch(API+'/api/delete-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:oid,operator:'管理员'})});var d=await res.json();if(d.success){alert('已删除!');loadData()}else{alert('失败:'+d.message)}}
+        async function loadStaff(){var container=document.getElementById('staff-list');try{var r=await fetch(API+'/api/staff');var d=await r.json();if(!d.staff||!d.staff.length){container.innerHTML='<div class="empty">暂无员工</div>';return}container.innerHTML=d.staff.map(function(s){return'<div class="staff-card"><div><div class="sid">'+s.staff_id+'</div><div class="sname">'+s.name+'</div><div class="sstatus">● '+(s.status==='active'?'在职':'停用')+'</div></div><button class="staff-del" onclick="deleteStaff(\''+s.staff_id+'\')">删除</button></div>'}).join('')}catch(e){container.innerHTML='加载失败'}}
+        async function addStaff(){var sid=document.getElementById('newStaffId').value.trim();var name=document.getElementById('newStaffName').value.trim();var phone=document.getElementById('newStaffPhone').value.trim();if(!sid||!name){alert('员工号和姓名必填');return}var res=await fetch(API+'/api/staff',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({staffId:sid,name:name,phone:phone})});var d=await res.json();if(d.success){alert('添加成功!');document.getElementById('newStaffId').value='';document.getElementById('newStaffName').value='';document.getElementById('newStaffPhone').value='';loadStaff()}else{alert(d.message)}}
+        async function deleteStaff(sid){if(!confirm('确认删除员工 '+sid+'？'))return;var res=await fetch(API+'/api/staff/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({staffId:sid})});var d=await res.json();if(d.success){alert('已删除');loadStaff()}else{alert(d.message)}}
+        async function loadNextStaffId(){try{var r=await fetch(API+'/api/staff/next-id');var d=await r.json();if(d.success)document.getElementById('newStaffId').value=d.nextId}catch(e){}}
+        loadData();
+        setInterval(loadData,30000);
+    </script>
+</body>
+</html>

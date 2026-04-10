@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>
+(function(){const P="202606",K="fw_auth";if(localStorage.getItem(K)!==P){document.body.innerHTML=`<div style="display:flex;justify-content:center;align-items:center;height:100vh;background:#1a1a0a;font-family:system-ui;"><div style="text-align:center;"><h2 style="color:#D4AF37;margin-bottom:20px;">🔒 请输入访问密码</h2><input type="password" id="pw" placeholder="密码" style="padding:12px 20px;font-size:16px;border:2px solid #D4AF37;border-radius:8px;background:#1a1a1a;color:#fff;outline:none;"><button onclick="chk()" style="padding:12px 24px;font-size:16px;margin-left:10px;background:#D4AF37;color:#1a1a0a;border:none;border-radius:8px;cursor:pointer;font-weight:bold;">确认</button><p id="e" style="color:#ff4444;margin-top:15px;display:none;">密码错误</p></div></div><script>function chk(){if(document.getElementById("pw").value===P){localStorage.setItem(K,P);location.reload()}else{document.getElementById("e").style.display="block"}}document.getElementById("pw").addEventListener("keypress",e=>{if(e.key==="Enter")chk()})<\/script>\`;throw""} })();
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>大秦易购汽车分期报单系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a0a 0%, #2d1f0a 50%, #1a1a0a 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(212,175,55,0.15), 0 0 40px rgba(212,175,55,0.05);
+            overflow: hidden;
+            border: 1px solid rgba(212,175,55,0.2);
+        }
+        .header {
+            background: linear-gradient(135deg, #1a1a0a 0%, #2d2000 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 3px solid #D4AF37;
+        }
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #D4AF37;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+        .header p {
+            font-size: 12px;
+            color: #c9a84c;
+            opacity: 0.9;
+        }
+        .staff-info {
+            background: linear-gradient(135deg, #D4AF37 0%, #B8941F 100%);
+            color: #1a1a0a;
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .form { padding: 25px 20px; }
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #D4AF37;
+            padding: 8px 0;
+            border-bottom: 2px solid #D4AF37;
+            margin-bottom: 18px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+        .form-group label .required { color: #ef4444; margin-left: 2px; }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid #e5e0d0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: #faf9f5;
+            color: #333;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #D4AF37;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(212,175,55,0.15);
+        }
+        .form-group select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23D4AF37'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 18px;
+            padding-right: 38px;
+        }
+        .down-payment-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .down-payment-options label {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border: 2px solid #e5e0d0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            background: #faf9f5;
+            color: #666;
+        }
+        .down-payment-options input[type="radio"] { display: none; }
+        .down-payment-options input[type="radio"]:checked + span {
+            border-color: #D4AF37;
+            background: linear-gradient(135deg, #D4AF37, #B8941F);
+            color: #1a1a0a;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(212,175,55,0.3);
+        }
+        .down-payment-options label:hover { border-color: #D4AF37; }
+        .custom-down {
+            display: none;
+        }
+        .custom-down.show { display: block; margin-top: 8px; }
+        .loan-preview {
+            background: linear-gradient(135deg, #1a1a0a 0%, #2d2000 100%);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: #D4AF37;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+        .loan-preview .amount { font-size: 22px; font-weight: 700; color: #D4AF37; }
+        .upload-section {
+            border: 2px dashed #D4AF37;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            background: #faf9f5;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .upload-section:hover { border-color: #B8941F; background: #fff; }
+        .upload-section input { display: none; }
+        .upload-preview {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .upload-thumb {
+            display: inline-block;
+            position: relative;
+            margin: 5px;
+        }
+        .upload-thumb img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid #D4AF37; }
+        .upload-thumb .del { position: absolute; top: -6px; right: -6px; background: #ef4444; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; line-height: 18px; text-align: center; cursor: pointer; }
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #D4AF37 0%, #B8941F 100%);
+            color: #1a1a0a;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(212,175,55,0.4);
+            letter-spacing: 2px;
+        }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(212,175,55,0.5); }
+        .submit-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+        .success-message {
+            background: #f0fdf4;
+            border: 2px solid #D4AF37;
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            color: #166534;
+            display: none;
+        }
+        .success-message h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #D4AF37; }
+        .error-message {
+            background: #fef2f2;
+            border: 2px solid #ef4444;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            color: #991b1b;
+            display: none;
+        }
+        .loading { display: none; text-align: center; padding: 20px; color: #D4AF37; font-weight: 600; }
+        .hint { font-size: 11px; color: #999; margin-top: 4px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 480px) {
+            .form-row { grid-template-columns: 1fr; }
+            body { padding: 10px; }
+            .form { padding: 20px 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header" style="display:flex;align-items:center;gap:16px;justify-content:center">
+            <img src="公司logo.jpg" alt="logo" style="height:60px;width:60px;border-radius:12px;object-fit:contain;background:#fff;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,0.3)">
+            <div>
+                <h1>🚗 大秦易购汽车分期报单系统</h1>
+                <p>DAQIN YIGO AUTO FINANCE SYSTEM</p>
+            </div>
+        </div>
+        <div class="staff-info">
+            <span>👤 员工编号：<span id="staffId">加载中...</span></span>
+            <span id="submitTime"></span>
+        </div>
+
+        <div class="form">
+            <form id="loanForm">
+                <div class="section-title">📋 基本信息</div>
+
+                <div class="form-group">
+                    <label for="dealerName">经销商名称<span class="required">*</span></label>
+                    <input type="text" id="dealerName" name="dealerName" required placeholder="请输入经销商名称">
+                </div>
+
+                <div class="form-group">
+                    <label for="name">客户姓名<span class="required">*</span></label>
+                    <input type="text" id="name" name="name" required placeholder="请输入客户姓名">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">联系电话<span class="required">*</span></label>
+                    <input type="tel" id="phone" name="phone" required placeholder="请输入11位手机号" pattern="[0-9]{11}">
+                    <div class="hint">必须是11位数字</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="idCard">身份证号<span class="required">*</span></label>
+                    <input type="text" id="idCard" name="idCard" required placeholder="请输入18位身份证号" pattern="[0-9X]{18}">
+                    <div class="hint">必须是18位数字或X结尾</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="salesperson">业务员姓名<span class="required">*</span></label>
+                    <input type="text" id="salesperson" name="salesperson" required placeholder="请输入业务员姓名">
+                </div>
+
+                <div class="section-title">🚗 车辆信息</div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="carBrand">品牌车型<span class="required">*</span></label>
+                        <select id="carBrand" name="carBrand" required>
+                            <option value="">请选择品牌</option>
+                            <option value="奥迪A4">奥迪A4</option>
+                            <option value="奥迪A6">奥迪A6</option>
+                            <option value="奥迪Q5">奥迪Q5</option>
+                            <option value="宝马3系">宝马3系</option>
+                            <option value="宝马5系">宝马5系</option>
+                            <option value="宝马X3">宝马X3</option>
+                            <option value="奔驰C级">奔驰C级</option>
+                            <option value="奔驰E级">奔驰E级</option>
+                            <option value="奔驰GLC">奔驰GLC</option>
+                            <option value="比亚迪汉">比亚迪汉</option>
+                            <option value="比亚迪秦PLUS">比亚迪秦PLUS</option>
+                            <option value="特斯拉Model3">特斯拉Model3</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="carModel">具体型号<span class="required">*</span></label>
+                        <input type="text" id="carModel" name="carModel" required placeholder="如：2024款 尊贵型">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="carColor">车辆颜色</label>
+                    <input type="text" id="carColor" name="carColor" placeholder="请输入车辆颜色">
+                </div>
+
+                <div class="section-title">💰 金融方案</div>
+
+                <div class="form-group">
+                    <label>首付比例</label>
+                    <div class="down-payment-options" id="downPaymentOptions">
+                        <label><input type="radio" name="downRatio" value="10" checked><span>10% 首付</span></label>
+                        <label><input type="radio" name="downRatio" value="15"><span>15% 首付</span></label>
+                        <label><input type="radio" name="downRatio" value="custom"><span>自由首付</span></label>
+                    </div>
+                    <div class="custom-down" id="customDownSection">
+                        <input type="number" id="customDownPayment" placeholder="输入自定义首付金额（万元）" step="0.1" min="0">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="carPrice">车价（万元）<span class="required">*</span></label>
+                        <input type="number" id="carPrice" name="carPrice" required placeholder="车价" step="0.1" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="loanAmount">贷款金额（万元）</label>
+                        <input type="number" id="loanAmount" name="loanAmount" readonly placeholder="自动计算" style="background:#f0f0f0;color:#888;">
+                    </div>
+                </div>
+
+                <div class="loan-preview" id="loanPreview">
+                    💰 首付 <span id="previewDown">0.00</span> 万（<span id="previewDownRatio">10</span>%） +
+                    💳 贷款 <span class="amount" id="previewLoan">0.00</span> 万
+                </div>
+
+                <div class="form-row" style="margin-top:16px;">
+                    <div class="form-group">
+                        <label for="loanTerm">贷款期数<span class="required">*</span></label>
+                        <select id="loanTerm" name="loanTerm" required>
+                            <option value="">请选择期数</option>
+                            <option value="12">12期（1年）</option>
+                            <option value="24">24期（2年）</option>
+                            <option value="36">36期（3年）</option>
+                            <option value="48">48期（4年）</option>
+                            <option value="60">60期（5年）</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section-title">📌 附加选项</div>
+
+                <div class="form-group">
+                    <label>是否安装GPS</label>
+                    <div class="down-payment-options">
+                        <label><input type="radio" name="hasGPS" value="yes" checked><span>✅ 是</span></label>
+                        <label><input type="radio" name="hasGPS" value="no"><span>❌ 否</span></label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>是否抵押</label>
+                    <div class="down-payment-options">
+                        <label><input type="radio" name="hasMortgage" value="yes" checked><span>✅ 是</span></label>
+                        <label><input type="radio" name="hasMortgage" value="no"><span>❌ 否</span></label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">备注说明</label>
+                    <input type="text" id="notes" name="notes" placeholder="可选：填写备注说明">
+                    <div class="hint">如：特殊要求、附加条件等</div>
+                </div>
+
+                <div class="section-title">📎 二次补充材料</div>
+                <p style="font-size:12px;color:#999;margin-bottom:12px;">（审核通过后需补充以下材料）</p>
+
+                <div class="form-group">
+                    <label>车辆登记证书照片</label>
+                    <div class="upload-section" onclick="document.getElementById('regCertInput').click()">
+                        <input type="file" id="regCertInput" accept="image/*" multiple onchange="handleUpload(this, 'regCert')">
+                        <div id="regCertPreview"></div>
+                        <p id="regCertHint" style="color:#D4AF37;font-size:13px;">📷 点击上传车辆登记证书照片</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>人车合一照片</label>
+                    <div class="upload-section" onclick="document.getElementById('personCarInput').click()">
+                        <input type="file" id="personCarInput" accept="image/*" multiple onchange="handleUpload(this, 'personCar')">
+                        <div id="personCarPreview"></div>
+                        <p id="personCarHint" style="color:#D4AF37;font-size:13px;">📷 点击上传人车合一照片</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">🏁 提交报单</button>
+            </form>
+
+            <div class="loading" id="loading">⏳ 提交中，请稍候...</div>
+            <div class="success-message" id="successMessage">
+                <h3>✅ 提交成功！</h3>
+                <p>您的报单已提交，请等待审核</p>
+                <p style="margin-top:10px;font-size:14px;">报单编号：<span id="orderId" style="color:#D4AF37;font-weight:700;"></span></p>
+                <p style="margin-top:6px;font-size:12px;color:#666;">审核通过后请补充登记证书和人车合一照片</p>
+            </div>
+            <div class="error-message" id="errorMessage">
+                <h3>❌ 提交失败</h3>
+                <p id="errorText"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== 员工编号 =====
+        const STAFF_ID = localStorage.getItem('dq_staff_id') || prompt('请输入您的员工编号（如 DQYD003）：');
+        if (!STAFF_ID || !STAFF_ID.trim()) {
+            localStorage.setItem('dq_staff_id', 'DQYD003');
+        } else {
+            localStorage.setItem('dq_staff_id', STAFF_ID.trim().toUpperCase());
+        }
+        document.getElementById('staffId').textContent = localStorage.getItem('dq_staff_id');
+        document.getElementById('submitTime').textContent = new Date().toLocaleDateString('zh-CN');
+
+        // ===== 首付比例切换 =====
+        const downRatioRadios = document.querySelectorAll('input[name="downRatio"]');
+        const customDownSection = document.getElementById('customDownSection');
+        const customDownInput = document.getElementById('customDownPayment');
+        const carPriceInput = document.getElementById('carPrice');
+
+        downRatioRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    customDownSection.classList.add('show');
+                    calcLoan();
+                } else {
+                    customDownSection.classList.remove('show');
+                    calcLoan();
+                }
+            });
+        });
+
+        // ===== 自动计算贷款金额 =====
+        function calcLoan() {
+            const price = parseFloat(carPriceInput.value) || 0;
+            let ratio = 10;
+            let down = 0;
+
+            const checked = document.querySelector('input[name="downRatio"]:checked');
+            if (!checked) return;
+
+            if (checked.value === 'custom') {
+                down = parseFloat(customDownInput.value) || 0;
+                ratio = price > 0 ? ((down / price) * 100).toFixed(0) : 0;
+            } else {
+                ratio = parseInt(checked.value);
+                down = (price * ratio / 100);
+            }
+
+            const loan = Math.max(0, price - down);
+            document.getElementById('loanAmount').value = loan.toFixed(2);
+            document.getElementById('previewDown').textContent = down.toFixed(2);
+            document.getElementById('previewDownRatio').textContent = ratio;
+            document.getElementById('previewLoan').textContent = loan.toFixed(2);
+        }
+
+        carPriceInput.addEventListener('input', calcLoan);
+        customDownInput.addEventListener('input', calcLoan);
+
+        // ===== 图片上传处理 =====
+        const uploads = { regCert: [], personCar: [] };
+
+        function handleUpload(input, type) {
+            const files = Array.from(input.files);
+            const preview = document.getElementById(type + 'Preview');
+            const hint = document.getElementById(type + 'Hint');
+
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const id = type + '_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+                    uploads[type].push({ id, data: e.target.result, name: file.name });
+                    renderThumbs(type);
+                };
+                reader.readAsDataURL(file);
+            });
+            input.value = '';
+        }
+
+        function renderThumbs(type) {
+            const preview = document.getElementById(type + 'Preview');
+            const hint = document.getElementById(type + 'Hint');
+            preview.innerHTML = uploads[type].map((u, i) => `
+                <div class="upload-thumb">
+                    <img src="${u.data}" alt="preview">
+                    <div class="del" onclick="removeUpload('${type}',${i})">×</div>
+                </div>
+            `).join('');
+            hint.style.display = uploads[type].length > 0 ? 'none' : 'block';
+        }
+
+        function removeUpload(type, index) {
+            uploads[type].splice(index, 1);
+            renderThumbs(type);
+        }
+
+        // ===== 表单提交 =====
+        document.getElementById('loanForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData.entries());
+
+            // 验证
+            if (!data.name || !data.phone || !data.idCard || !data.carBrand || !data.carModel) {
+                showError('请填写所有必填项');
+                return;
+            }
+            if (!/^1[3-9]\d{9}$/.test(data.phone)) { showError('手机号格式不正确'); return; }
+            if (!/^\d{17}[\dX]$/.test(data.idCard)) { showError('身份证号格式不正确'); return; }
+
+            // 首付数据
+            const ratioRadio = document.querySelector('input[name="downRatio"]:checked');
+            const ratio = ratioRadio.value;
+            const price = parseFloat(data.carPrice) || 0;
+            if (ratio === 'custom') {
+                data.downPayment = parseFloat(customDownInput.value) || 0;
+            } else {
+                data.downPayment = (price * parseInt(ratio) / 100);
+            }
+            data.downRatio = ratio === 'custom' ? 0 : parseInt(ratio);
+            data.loanAmount = parseFloat(document.getElementById('loanAmount').value) || 0;
+
+            // 附加数据
+            data.hasGPS = document.querySelector('input[name="hasGPS"]:checked').value;
+            data.hasMortgage = document.querySelector('input[name="hasMortgage"]:checked').value;
+            data.dealerName = data.dealerName;
+            data.staffId = localStorage.getItem('dq_staff_id') || 'DQYD003';
+            data.staffName = data.salesperson;
+
+            // 图片
+            data.regCertPhotos = uploads.regCert.map(u => u.data);
+            data.personCarPhotos = uploads.personCar.map(u => u.data);
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('submitBtn').disabled = true;
+
+            try {
+                const orderId = 'DQ' + Date.now();
+                data.orderId = orderId;
+                data.submitTime = new Date().toISOString();
+                data.status = 'pending';
+
+                const response = await fetch('/api/loan-application', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    document.getElementById('orderId').textContent = orderId;
+                    document.getElementById('successMessage').style.display = 'block';
+                    document.getElementById('loanForm').style.display = 'none';
+                    setTimeout(() => { window.location.href = '/my-orders.html'; }, 4000);
+                } else {
+                    showError(result.message || '提交失败，请重试');
+                }
+            } catch (error) {
+                showError('网络错误，请稍后重试');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('submitBtn').disabled = false;
+            }
+        });
+
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            document.getElementById('errorMessage').style.display = 'block';
+            setTimeout(() => { document.getElementById('errorMessage').style.display = 'none'; }, 5000);
+        }
+    </script>
+</body>
+</html>

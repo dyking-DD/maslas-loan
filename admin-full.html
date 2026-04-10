@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>
+(function(){const P="Dq7777",K="admin_auth";if(localStorage.getItem(K)!==P){document.body.innerHTML='<div style="display:flex;justify-content:center;align-items:center;height:100vh;background:#1a1a0a;font-family:system-ui;"><div style="text-align:center;"><h2 style="color:#D4AF37;margin-bottom:20px;">🔒 管理后台密码</h2><input type="password" id="pw" placeholder="密码" style="padding:12px 20px;font-size:16px;border:2px solid #D4AF37;border-radius:8px;background:#1a1a1a;color:#fff;outline:none;"><button onclick="chk()" style="padding:12px 24px;font-size:16px;margin-left:10px;background:#D4AF37;color:#1a1a0a;border:none;border-radius:8px;cursor:pointer;font-weight:bold;">确认</button><p id="e" style="color:#ff4444;margin-top:15px;display:none;">密码错误</p></div></div><script>function chk(){if(document.getElementById("pw").value===P){localStorage.setItem(K,P);location.reload()}else{document.getElementById("e").style.display="block"}}document.getElementById("pw").addEventListener("keypress",e=>{if(e.key==="Enter")chk()})<\/script>';throw""} })();
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大秦易购 - 管理后台</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','PingFang SC',sans-serif;background:#f8f5ee;color:#333}
+        .topbar{background:linear-gradient(135deg,#1a1a0a,#2d2000);padding:16px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #D4AF37;position:sticky;top:0;z-index:100}
+        .topbar h1{font-size:20px;color:#D4AF37;font-weight:700;letter-spacing:1px}
+        .topbar .subtitle{font-size:12px;color:#c9a84c}
+        .topbar-right{display:flex;gap:8px;flex-wrap:wrap}
+        .btn-sm{padding:6px 14px;border-radius:6px;font-size:12px;cursor:pointer;border:1px solid #D4AF37;background:transparent;color:#D4AF37;transition:all .2s}
+        .btn-sm:hover,.btn-sm.active{background:#D4AF37;color:#1a1a0a}
+        .container{max-width:1400px;margin:0 auto;padding:20px}
+        .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:24px}
+        .stat-card{background:white;padding:20px 16px;border-radius:14px;box-shadow:0 2px 12px rgba(212,175,55,.1);text-align:center;border:1px solid rgba(212,175,55,.2)}
+        .stat-card .number{font-size:30px;font-weight:800;color:#D4AF37}
+        .stat-card .label{color:#888;font-size:12px;margin-top:4px}
+        .stat-card.today{background:linear-gradient(135deg,#fff9e6,#fff);border-color:#D4AF37}
+        .stat-card.pending{background:linear-gradient(135deg,#fff3cd,#fff);border-color:#ffc107}
+        .stat-card.approved{background:linear-gradient(135deg,#f0fdf4,#fff);border-color:#52c41a}
+        .stat-card.rejected{background:linear-gradient(135deg,#fff1f0,#fff);border-color:#ff4d4f}
+        .stat-card.total{background:linear-gradient(135deg,#e6f4ff,#fff);border-color:#1890ff}
+        /* 图表区 */
+        .charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+        .chart-card{background:white;border-radius:14px;padding:20px;border:1px solid rgba(212,175,55,.15);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+        .chart-card h3{font-size:14px;color:#D4AF37;font-weight:700;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid #f0ece0}
+        .chart-card canvas{width:100%!important;max-height:200px}
+        .bar-chart{display:flex;align-items:flex-end;gap:12px;height:180px;padding:10px 0}
+        .bar-col{display:flex;flex-direction:column;align-items:center;flex:1;gap:4px}
+        .bar{width:100%;background:linear-gradient(to top,#D4AF37,#B8941F);border-radius:4px 4px 0 0;min-height:4px;transition:height .5s ease}
+        .bar-col span{font-size:11px;color:#888}
+        .pie-chart{width:180px;height:180px;border-radius:50%;position:relative;margin:0 auto;display:flex;align-items:center;justify-content:center}
+        .pie-center{position:absolute;width:100px;height:100px;background:#f8f5ee;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+        .pie-center .num{font-size:22px;font-weight:800;color:#D4AF37}
+        .pie-center .lbl{font-size:10px;color:#888}
+        /* 搜索过滤 */
+        .search-bar{background:white;border-radius:14px;padding:16px 20px;margin-bottom:16px;border:1px solid rgba(212,175,55,.15);display:flex;gap:10px;flex-wrap:wrap;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+        .search-bar input{padding:8px 14px;border:2px solid #e5e0d0;border-radius:8px;font-size:13px;background:#faf9f5;flex:1;min-width:150px}
+        .search-bar input:focus{outline:none;border-color:#D4AF37}
+        .search-bar select{padding:8px 12px;border:2px solid #e5e0d0;border-radius:8px;font-size:13px;background:#faf9f5}
+        .search-bar select:focus{outline:none;border-color:#D4AF37}
+        .filter-btn{padding:8px 16px;background:#f5f0e0;border:2px solid #D4AF37;color:#D4AF37;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+        .filter-btn:hover{background:#D4AF37;color:#1a1a0a}
+        .tabs{display:flex;gap:0;margin-bottom:20px;background:white;border-radius:14px;padding:6px;box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid rgba(212,175,55,.15)}
+        .tab{padding:9px 22px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;color:#888;border:none;background:transparent}
+        .tab.active{background:linear-gradient(135deg,#D4AF37,#B8941F);color:#1a1a0a;box-shadow:0 2px 8px rgba(212,175,55,.3)}
+        .refresh-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+        .refresh-btn{background:linear-gradient(135deg,#D4AF37,#B8941F);color:#1a1a0a;border:none;padding:9px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(212,175,55,.3)}
+        .export-btn{background:linear-gradient(135deg,#52c41a,#389e0d);color:white;border:none;padding:9px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(82,196,26,.3)}
+        .orders-panel{background:white;border-radius:14px;overflow:hidden;border:1px solid rgba(212,175,55,.15);box-shadow:0 2px 12px rgba(0,0,0,.06)}
+        .order-item{padding:18px 22px;border-bottom:1px solid #f0ece0;transition:background .2s}
+        .order-item:hover{background:#fffef8}
+        .order-item:last-child{border-bottom:none}
+        .order-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+        .order-id{font-weight:700;color:#D4AF37;font-size:13px;font-family:monospace}
+        .order-time{color:#aaa;font-size:12px}
+        .order-customer{font-size:16px;font-weight:700;color:#333;margin-bottom:8px}
+        .order-customer small{font-size:13px;color:#888;font-weight:400;margin-left:8px}
+        .order-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 14px;margin-bottom:10px}
+        .order-tag{background:#faf9f5;border-radius:6px;padding:5px 10px;font-size:12px;color:#555}
+        .order-tag span{color:#D4AF37;font-weight:600}
+        .order-tags-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+        .tag{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+        .tag-gps{background:#e6f7ff;color:#1890ff}
+        .tag-mortgage{background:#fff7e6;color:#fa8c16}
+        .tag-approved{background:#f6ffed;color:#52c41a}
+        .tag-rejected{background:#fff1f0;color:#ff4d4f}
+        .tag-pending{background:#fffbe6;color:#faad14}
+        .order-imgs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+        .order-img{width:60px;height:60px;object-fit:cover;border-radius:8px;border:2px solid #D4AF37;cursor:pointer}
+        .order-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+        .btn{padding:7px 14px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s}
+        .btn-approve{background:#52c41a;color:white}
+        .btn-approve:hover{background:#73d13d}
+        .btn-reject{background:#ff4d4f;color:white}
+        .btn-reject:hover{background:#ff7875}
+        .btn-delete{background:#333;color:white}
+        .btn-delete:hover{background:#555}
+        .btn-print{background:#1890ff;color:white}
+        .btn-print:hover{background:#40a9ff}
+        .btn:disabled{opacity:.4;cursor:not-allowed}
+        .remarks{font-size:12px;color:#888;margin-top:6px;font-style:italic}
+        .empty{text-align:center;padding:60px 20px;color:#ccc}
+        .empty-icon{font-size:48px;margin-bottom:10px}
+        .staff-panel{background:white;border-radius:14px;padding:24px;border:1px solid rgba(212,175,55,.15);box-shadow:0 2px 12px rgba(0,0,0,.06)}
+        .staff-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #D4AF37;flex-wrap:wrap;gap:10px}
+        .staff-header h2{font-size:16px;color:#D4AF37;font-weight:700}
+        .add-staff-form{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+        .add-staff-form input{padding:9px 14px;border:2px solid #e5e0d0;border-radius:8px;font-size:13px;background:#faf9f5}
+        .add-staff-form input:focus{outline:none;border-color:#D4AF37}
+        .btn-add{background:linear-gradient(135deg,#D4AF37,#B8941F);color:#1a1a0a;padding:9px 20px;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px}
+        .staff-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+        .staff-card{border:1px solid #e5e0d0;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;background:#faf9f5}
+        .staff-card .sid{font-family:monospace;font-weight:700;color:#D4AF37;font-size:13px}
+        .staff-card .sname{color:#333;font-size:14px;font-weight:600;margin-top:2px}
+        .staff-card .sstatus{font-size:11px;color:#52c41a;margin-top:2px}
+        .staff-del{background:none;border:1px solid #ff4d4f;color:#ff4d4f;padding:4px 12px;border-radius:6px;font-size:12px;cursor:pointer}
+        .staff-del:hover{background:#ff4d4f;color:white}
+        /* 打印弹窗 */
+        .print-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2000;justify-content:center;align-items:center}
+        .print-modal.show{display:flex}
+        .print-content{background:white;border-radius:14px;width:700px;max-width:95vw;max-height:95vh;overflow:auto;padding:30px}
+        .print-header{border-bottom:3px solid #D4AF37;padding-bottom:16px;margin-bottom:20px;text-align:center}
+        .print-header h2{color:#D4AF37;font-size:20px;margin-bottom:4px}
+        .print-header p{font-size:12px;color:#888}
+        .print-section{margin-bottom:16px}
+        .print-section h4{font-size:13px;color:#D4AF37;margin-bottom:8px;border-left:3px solid #D4AF37;padding-left:8px}
+        .print-row{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-bottom:6px}
+        .print-item{font-size:13px;color:#555}
+        .print-item strong{color:#333}
+        .print-footer{text-align:center;padding-top:16px;border-top:1px solid #e5e0d0;margin-top:20px}
+        .print-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+        .img-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:3000;justify-content:center;align-items:center}
+        .img-modal.show{display:flex}
+        .img-modal img{max-width:90%;max-height:90%;border-radius:8px}
+        .img-modal .close{position:fixed;top:20px;right:30px;font-size:40px;color:white;cursor:pointer}
+        .loading{text-align:center;padding:40px;color:#D4AF37;font-size:14px}
+        .panel{display:none}
+        .panel.active{display:block}
+        .no-results{padding:40px;text-align:center;color:#ccc}
+        @media(max-width:768px){.order-grid{grid-template-columns:1fr 1fr}.charts{grid-template-columns:1fr}.container{padding:12px}}
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div><h1>🏛 大秦易购 管理后台</h1><div class="subtitle">DAQIN YIGO AUTO FINANCE SYSTEM</div></div>
+        <div class="topbar-right">
+            <button class="btn-sm active" onclick="showTab('dashboard')">📊 数据看板</button>
+            <button class="btn-sm" onclick="showTab('orders')">📋 报单管理</button>
+            <button class="btn-sm" onclick="showTab('staff')">👥 员工管理</button>
+        </div>
+    </div>
+    <div class="container">
+        <!-- 数据看板 -->
+        <div class="panel active" id="panel-dashboard">
+            <div class="stats">
+                <div class="stat-card today"><div class="number" id="s-today">-</div><div class="label">今日新增</div></div>
+                <div class="stat-card pending"><div class="number" id="s-pending">-</div><div class="label">待审批</div></div>
+                <div class="stat-card approved"><div class="number" id="s-approved">-</div><div class="label">已通过</div></div>
+                <div class="stat-card rejected"><div class="number" id="s-rejected">-</div><div class="label">已拒绝</div></div>
+                <div class="stat-card total"><div class="number" id="s-total">-</div><div class="label">总报单</div></div>
+            </div>
+            <div class="charts">
+                <div class="chart-card">
+                    <h3>📈 每月报单趋势</h3>
+                    <div class="bar-chart" id="monthChart"></div>
+                </div>
+                <div class="chart-card">
+                    <h3>📊 审批状态分布</h3>
+                    <div style="display:flex;align-items:center;gap:20px;padding-top:10px">
+                        <div class="pie-chart" id="pieChart">
+                            <div class="pie-center"><div class="num" id="pieTotal">0</div><div class="lbl">总报单</div></div>
+                        </div>
+                        <div id="pieLegend" style="flex:1"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="charts" style="grid-template-columns:1fr">
+                <div class="chart-card">
+                    <h3>🚗 车型分布（按品牌统计）</h3>
+                    <div class="bar-chart" id="carChart" style="height:160px"></div>
+                </div>
+            </div>
+        </div>
+        <!-- 报单管理 -->
+        <div class="panel" id="panel-orders">
+            <div class="stats" style="margin-bottom:16px">
+                <div class="stat-card"><div class="number" id="filter-count">-</div><div class="label">当前显示</div></div>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="🔍 搜索：姓名/手机/员工号/订单号" oninput="applyFilter()">
+                <select id="statusFilter" onchange="applyFilter()">
+                    <option value="">全部状态</option>
+                    <option value="pending">待审批</option>
+                    <option value="approved">已通过</option>
+                    <option value="rejected">已拒绝</option>
+                </select>
+                <select id="dealerFilter" onchange="applyFilter()">
+                    <option value="">全部经销商</option>
+                </select>
+                <select id="staffFilter" onchange="applyFilter()">
+                    <option value="">全部员工</option>
+                </select>
+                <button class="filter-btn" onclick="clearFilter()">🔄 清空筛选</button>
+            </div>
+            <div class="refresh-row">
+                <div style="display:flex;gap:8px">
+                    <button class="refresh-btn" onclick="loadData()">🔄 刷新</button>
+                    <button class="export-btn" onclick="exportCSV()">📥 导出CSV</button>
+                </div>
+                <span style="font-size:12px;color:#999">自动刷新: 30秒</span>
+            </div>
+            <div class="orders-panel" id="orders-list"><div class="loading">加载中...</div></div>
+        </div>
+        <!-- 员工管理 -->
+        <div class="panel" id="panel-staff">
+            <div class="staff-panel">
+                <div class="staff-header">
+                    <h2>👥 员工管理</h2>
+                    <span style="font-size:12px;color:#999">员工编号 DQYD003 起</span>
+                </div>
+                <div class="add-staff-form">
+                    <input type="text" id="newStaffId" placeholder="员工号（如 DQYD011）" style="width:175px">
+                    <input type="text" id="newStaffName" placeholder="姓名" style="width:135px">
+                    <input type="text" id="newStaffPhone" placeholder="手机（可选）" style="width:145px">
+                    <button class="btn-add" onclick="addStaff()">➕ 添加员工</button>
+                    <button class="btn-add" onclick="loadNextStaffId()" style="background:#666;color:#fff">🔮 自动编号</button>
+                </div>
+                <div class="staff-list" id="staff-list"><div class="loading">加载中...</div></div>
+            </div>
+        </div>
+    </div>
+    <!-- 图片弹窗 -->
+    <div class="img-modal" id="imgModal" onclick="closeImgModal()">
+        <span class="close">×</span>
+        <img id="modalImg" src="" alt="">
+    </div>
+    <!-- 打印弹窗 -->
+    <div class="print-modal" id="printModal">
+        <div class="print-content" id="printContent"></div>
+    </div>
+    <script>
+        var API='',allOrders=[],filteredOrders=[];
+        function showTab(tab){
+            document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+            document.querySelectorAll('.btn-sm').forEach(function(b){b.classList.remove('active')});
+            document.getElementById('panel-'+tab).classList.add('active');
+            event&&event.target&&event.target.classList.add('active');
+            if(tab==='staff')loadStaff();
+            if(tab==='dashboard')drawCharts();
+        }
+        function parseJSON(s,d){try{return JSON.parse(s||'[]')}catch(e){return d}}
+        function showImg(src){document.getElementById('modalImg').src=src;document.getElementById('imgModal').classList.add('show')}
+        function closeImgModal(){document.getElementById('imgModal').classList.remove('show')}
+        function closePrintModal(){document.getElementById('printModal').classList.remove('show')}
+        async function loadData(){
+            await Promise.all([loadStats(),loadOrders()]);
+        }
+        async function loadStats(){
+            try{
+                var r=await fetch(API+'/api/statistics');
+                var d=await r.json();
+                if(d.success){
+                    document.getElementById('s-today').textContent=d.statistics.today;
+                    document.getElementById('s-pending').textContent=d.statistics.pending;
+                    document.getElementById('s-approved').textContent=d.statistics.approved;
+                    document.getElementById('s-rejected').textContent=d.statistics.rejected;
+                    document.getElementById('s-total').textContent=d.statistics.total;
+                    document.getElementById('pieTotal').textContent=d.statistics.total||0;
+                }
+            }catch(e){}
+        }
+        async function loadOrders(){
+            var container=document.getElementById('orders-list');
+            container.innerHTML='<div class="loading">加载中...</div>';
+            try{
+                var r=await fetch(API+'/api/all-orders');
+                var d=await r.json();
+                allOrders=d.orders||[];
+                buildFilters();
+                applyFilter();
+            }catch(e){container.innerHTML='<div class="empty">加载失败</div>';console.error(e)}
+        }
+        function buildFilters(){
+            var dealers=[],staffs=[];
+            allOrders.forEach(function(o){
+                if(o.dealer_name&&dealers.indexOf(o.dealer_name)<0)dealers.push(o.dealer_name);
+                if(o.staff_id&&staffs.indexOf(o.staff_id)<0)staffs.push(o.staff_id);
+            });
+            var dSel=document.getElementById('dealerFilter');
+            dSel.innerHTML='<option value="">全部经销商</option>'+dealers.map(function(x){return'<option value="'+x+'">'+x+'</option>'}).join('');
+            var sSel=document.getElementById('staffFilter');
+            sSel.innerHTML='<option value="">全部员工</option>'+staffs.map(function(x){return'<option value="'+x+'">'+x+'</option>'}).join('');
+        }
+        function applyFilter(){
+            var kw=document.getElementById('searchInput').value.trim().toLowerCase();
+            var st=document.getElementById('statusFilter').value;
+            var dl=document.getElementById('dealerFilter').value;
+            var sf=document.getElementById('staffFilter').value;
+            filteredOrders=allOrders.filter(function(o){
+                if(st&&o.status!==st)return false;
+                if(dl&&o.dealer_name!==dl)return false;
+                if(sf&&o.staff_id!==sf)return false;
+                if(kw){
+                    return(o.name||'').toLowerCase().indexOf(kw)>=0||
+                           (o.phone||'').indexOf(kw)>=0||
+                           (o.staff_id||'').toLowerCase().indexOf(kw)>=0||
+                           (o.order_id||'').toLowerCase().indexOf(kw)>=0||
+                           (o.salesperson||'').toLowerCase().indexOf(kw)>=0;
+                }
+                return true;
+            });
+            document.getElementById('filter-count').textContent=filteredOrders.length;
+            renderOrders(filteredOrders);
+            drawCharts();
+        }
+        function clearFilter(){
+            document.getElementById('searchInput').value='';
+            document.getElementById('statusFilter').value='';
+            document.getElementById('dealerFilter').value='';
+            document.getElementById('staffFilter').value='';
+            applyFilter();
+        }
+        function renderOrders(orders){
+            var container=document.getElementById('orders-list');
+            if(!orders.length){container.innerHTML='<div class="no-results">🔍 没有找到符合条件的报单</div>';return}
+            container.innerHTML=orders.map(function(o){
+                var regCert=parseJSON(o.reg_cert_photos,[]);
+                var personCar=parseJSON(o.person_car_photos,[]);
+                var gpsL=o.has_gps==='yes'?'GPS':'无GPS';
+                var mortL=o.has_mortgage==='yes'?'已抵押':'未抵押';
+                var stCls=o.status==='approved'?'tag-approved':o.status==='rejected'?'tag-rejected':'tag-pending';
+                var stTxt=o.status==='approved'?'已通过':o.status==='rejected'?'已拒绝':'待审批';
+                var imgs='';
+                regCert.forEach(function(img){imgs+='<img src="'+img+'" class="order-img" onclick="showImg(this.src)" alt="登记证">'});
+                personCar.forEach(function(img){imgs+='<img src="'+img+'" class="order-img" onclick="showImg(this.src)" alt="人车照">'});
+                var actions='';
+                if(o.status==='pending'){
+                    actions='<button class="btn btn-approve" onclick="approveOrder(\''+o.order_id+'\')">✅ 通过</button>'+
+                            '<button class="btn btn-reject" onclick="rejectOrder(\''+o.order_id+'\')">❌ 拒绝</button>';
+                }
+                actions+='<button class="btn btn-print" onclick="printOrder(\''+o.order_id+'\')">🖨 打印</button>'+
+                        '<button class="btn btn-delete" onclick="deleteOrder(\''+o.order_id+'\')">🗑 删除</button>';
+                return'<div class="order-item">'+
+                    '<div class="order-top">'+
+                        '<div><div class="order-id">'+o.order_id+'</div><div class="order-time">'+new Date(o.submit_time).toLocaleString('zh-CN')+'</div></div>'+
+                        '<span class="tag '+stCls+'">'+stTxt+'</span>'+
+                    '</div>'+
+                    '<div class="order-customer">👤 '+o.name+'<small>📱 '+o.phone+'</small></div>'+
+                    '<div class="order-grid">'+
+                        '<div class="order-tag">🏢 经销商：<span>'+(o.dealer_name||'-')+'</span></div>'+
+                        '<div class="order-tag">🚗 车型：<span>'+o.car_brand+' '+o.car_model+'</span></div>'+
+                        '<div class="order-tag">🎨 颜色：<span>'+(o.car_color||'-')+'</span></div>'+
+                        '<div class="order-tag">💰 车价：<span>'+o.car_price+'万</span></div>'+
+                        '<div class="order-tag">⬇ 首付：<span>'+o.down_payment+'万（'+(o.down_ratio||0)+'%）</span></div>'+
+                        '<div class="order-tag">💳 贷款：<span>'+o.loan_amount+'万</span></div>'+
+                        '<div class="order-tag">📅 期数：<span>'+o.loan_term+'期</span></div>'+
+                        '<div class="order-tag">👔 业务员：<span>'+o.salesperson+'</span></div>'+
+                        '<div class="order-tag">🏷 员工号：<span>'+(o.staff_id||'-')+'</span></div>'+
+                        '<div class="order-tag">📝 备注：<span>'+(o.notes||'-')+'</span></div>'+
+                    '</div>'+
+                    '<div class="order-tags-row">'+
+                        '<span class="tag tag-gps">'+gpsL+'</span>'+
+                        '<span class="tag tag-mortgage">'+mortL+'</span>'+
+                    '</div>'+
+                    (imgs?'<div class="order-imgs">'+imgs+'</div>':'')+
+                    (o.remarks?'<div class="remarks">💬 '+o.remarks+'</div>':'')+
+                    '<div class="order-actions">'+actions+(o.approver?'<span style="font-size:11px;color:#aaa;margin-left:4px">审批:'+o.approver+'</span>':'')+'</div>'+
+                '</div>';
+            }).join('');
+        }
+        function drawCharts(){
+            // 月趋势柱状图
+            var mons={};
+            allOrders.forEach(function(o){
+                var m=(o.submit_time||'').slice(0,7);
+                if(!m)return;
+                mons[m]=(mons[m]||0)+1;
+            });
+            var sorted=Object.keys(mons).sort();
+            var maxM=Math.max.apply(null,sorted.map(function(k){return mons[k]}),0)||1;
+            var mChart=document.getElementById('monthChart');
+            mChart.innerHTML=sorted.map(function(k){
+                var h=Math.max(4,(mons[k]/maxM)*150);
+                return'<div class="bar-col"><div class="bar" style="height:'+h+'px"></div><span>'+k.slice(5)+'月</span><small style="color:#D4AF37;font-size:10px">'+mons[k]+'</small></div>';
+            }).join('')||'<div style="color:#ccc;text-align:center;width:100%;padding:60px">暂无数据</div>';
+            // 饼图图例
+            var pending=0,approved=0,rejected=0;
+            allOrders.forEach(function(o){
+                if(o.status==='pending')pending++;
+                else if(o.status==='approved')approved++;
+                else if(o.status==='rejected')rejected++;
+            });
+            var colors={'待审批':'#faad14','已通过':'#52c41a','已拒绝':'#ff4d4f'};
+            var legend=document.getElementById('pieLegend');
+            legend.innerHTML=[
+                {l:'待审批',n:pending},{l:'已通过',n:approved},{l:'已拒绝',n:rejected}
+            ].map(function(x){
+                var pct=allOrders.length?(x.n/allOrders.length*100).toFixed(0):0;
+                return'<div style="margin-bottom:8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+colors[x.l]+';margin-right:6px"></span>'+x.l+'：'+x.n+'单（'+pct+'%）</div>';
+            }).join('');
+            // 车型分布
+            var cars={};
+            allOrders.forEach(function(o){
+                var b=(o.car_brand||'').split(' ')[0];
+                if(b)cars[b]=(cars[b]||0)+1;
+            });
+            var carSorted=Object.keys(cars).sort(function(a,b){return cars[b]-cars[a]}).slice(0,8);
+            var maxC=carSorted.length?cars[carSorted[0]]:1;
+            var carChart=document.getElementById('carChart');
+            carChart.innerHTML=carSorted.map(function(b){
+                var h=Math.max(4,(cars[b]/maxC)*140);
+                return'<div class="bar-col"><div class="bar" style="height:'+h+'px"></div><span>'+b+'</span><small style="color:#D4AF37;font-size:10px">'+cars[b]+'</small></div>';
+            }).join('')||'<div style="color:#ccc;text-align:center;width:100%;padding:60px">暂无数据</div>';
+        }
+        function printOrder(oid){
+            var o=allOrders.find(function(x){return x.order_id===oid});
+            if(!o)return;
+            var st=o.status==='approved'?'已通过':o.status==='rejected'?'已拒绝':'待审批';
+            var gps=o.has_gps==='yes'?'需要':'不需要';
+            var mort=o.has_mortgage==='yes'?'需要':'不需要';
+            document.getElementById('printContent').innerHTML=
+                '<div class="print-header"><h2>🚗 大秦易购汽车分期报单确认单</h2><p>订单号：'+o.order_id+' | 打印时间：'+new Date().toLocaleString('zh-CN')+'</p></div>'+
+                '<div class="print-section"><h4>客户信息</h4><div class="print-row"><div class="print-item"><strong>姓名：</strong>'+o.name+'</div><div class="print-item"><strong>电话：</strong>'+o.phone+'</div></div><div class="print-item"><strong>身份证：</strong>'+o.id_card+'</div></div>'+
+                '<div class="print-section"><h4>车辆信息</h4><div class="print-row"><div class="print-item"><strong>车型：</strong>'+o.car_brand+' '+o.car_model+'</div><div class="print-item"><strong>颜色：</strong>'+(o.car_color||'-')+'</div></div></div>'+
+                '<div class="print-section"><h4>金融方案</h4><div class="print-row"><div class="print-item"><strong>车价：</strong>'+o.car_price+' 万元</div><div class="print-item"><strong>首付：</strong>'+o.down_payment+' 万元（'+(o.down_ratio||0)+'%）</div></div><div class="print-row"><div class="print-item"><strong>贷款金额：</strong>'+o.loan_amount+' 万元</div><div class="print-item"><strong>贷款期数：</strong>'+o.loan_term+' 期</div></div></div>'+
+                '<div class="print-section"><h4>附加服务</h4><div class="print-row"><div class="print-item"><strong>GPS安装：</strong>'+gps+'</div><div class="print-item"><strong>抵押登记：</strong>'+mort+'</div></div></div>'+
+                '<div class="print-section"><h4>业务信息</h4><div class="print-row"><div class="print-item"><strong>经销商：</strong>'+(o.dealer_name||'-')+'</div><div class="print-item"><strong>业务员：</strong>'+o.salesperson+'</div></div><div class="print-row"><div class="print-item"><strong>员工号：</strong>'+(o.staff_id||'-')+'</div><div class="print-item"><strong>提交时间：</strong>'+new Date(o.submit_time).toLocaleString('zh-CN')+'</div></div><div class="print-item"><strong>当前状态：</strong>'+st+'</div>'+(o.remarks?'<div class="print-item"><strong>审批备注：</strong>'+o.remarks+'</div>':'')+'</div>'+
+                '<div class="print-footer"><p style="font-size:12px;color:#999">本单由大秦易购汽车分期报单系统自动生成</p>'+
+                '<div class="print-actions"><button class="btn btn-print" onclick="window.print()">🖨 打印</button><button class="btn btn-delete" onclick="closePrintModal()">关闭</button></div></div>';
+            document.getElementById('printModal').classList.add('show');
+        }
+        async function approveOrder(oid){var r=prompt('审批备注（可选）:','');if(r===null)return;var res=await fetch(API+'/api/approve-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:oid,status:'approved',riskLevel:'low',remarks:r||'',approver:'管理员'})});var d=await res.json();if(d.success){alert('已通过!');loadData()}else{alert('失败:'+d.message)}}
+        async function rejectOrder(oid){var r=prompt('拒绝原因:','');if(r===null)return;var res=await fetch(API+'/api/approve-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:oid,status:'rejected',riskLevel:'high',remarks:r||'',approver:'管理员'})});var d=await res.json();if(d.success){alert('已拒绝!');loadData()}else{alert('失败:'+d.message)}}
+        async function deleteOrder(oid){if(!confirm('⚠ 确认删除报单 '+oid+'？'))return;var res=await fetch(API+'/api/delete-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:oid,operator:'管理员'})});var d=await res.json();if(d.success){alert('已删除!');loadData()}else{alert('失败:'+d.message)}}
+        function exportCSV(){
+            if(!filteredOrders.length){alert('没有可导出的数据');return}
+            var csv='订单号,姓名,电话,身份证,经销商,车型,型号,颜色,车价(万),首付(万),首付比例(%),贷款(万),期数,GPS,抵押,业务员,员工号,状态,提交时间,备注\n';
+            filteredOrders.forEach(function(o){
+                csv+='"'+o.order_id+'","'+o.name+'","'+o.phone+'","'+o.id_card+'","'+(o.dealer_name||'')+'","'+o.car_brand+'","'+o.car_model+'","'+(o.car_color||'')+'",'+o.car_price+','+o.down_payment+','+(o.down_ratio||0)+','+o.loan_amount+','+o.loan_term+',"'+o.has_gps+'","'+o.has_mortgage+'","'+o.salesperson+'","'+(o.staff_id||'')+'","'+o.status+'","'+o.submit_time+'","'+(o.notes||'')+'"\n';
+            });
+            var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+            var a=document.createElement('a');
+            a.href=URL.createObjectURL(blob);
+            a.download='大秦易购_报单_'+new Date().toISOString().slice(0,10)+'.csv';
+            a.click();
+        }
+        async function loadStaff(){var container=document.getElementById('staff-list');try{var r=await fetch(API+'/api/staff');var d=await r.json();if(!d.staff||!d.staff.length){container.innerHTML='<div class="empty">暂无员工</div>';return}container.innerHTML=d.staff.map(function(s){return'<div class="staff-card"><div><div class="sid">'+s.staff_id+'</div><div class="sname">'+s.name+'</div><div class="sstatus">● '+(s.status==='active'?'在职':'停用')+'</div></div><button class="staff-del" onclick="deleteStaff(\''+s.staff_id+'\')">删除</button></div>'}).join('')}catch(e){container.innerHTML='加载失败'}}
+        async function addStaff(){var sid=document.getElementById('newStaffId').value.trim();var name=document.getElementById('newStaffName').value.trim();var phone=document.getElementById('newStaffPhone').value.trim();if(!sid||!name){alert('员工号和姓名必填');return}var res=await fetch(API+'/api/staff',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({staffId:sid,name:name,phone:phone})});var d=await res.json();if(d.success){alert('添加成功!');document.getElementById('newStaffId').value='';document.getElementById('newStaffName').value='';document.getElementById('newStaffPhone').value='';loadStaff()}else{alert(d.message)}}
+        async function deleteStaff(sid){if(!confirm('确认删除员工 '+sid+'？'))return;var res=await fetch(API+'/api/staff/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({staffId:sid})});var d=await res.json();if(d.success){alert('已删除');loadStaff()}else{alert(d.message)}}
+        async function loadNextStaffId(){try{var r=await fetch(API+'/api/staff/next-id');var d=await r.json();if(d.success)document.getElementById('newStaffId').value=d.nextId}catch(e){}}
+        loadData();
+        setInterval(loadData,30000);
+    </script>
+</body>
+</html>
